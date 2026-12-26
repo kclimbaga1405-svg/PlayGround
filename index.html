@@ -22,6 +22,7 @@
     .right{grid-column:4;grid-row:2/4;border-left:1px solid var(--line);background:#111315;padding:14px;overflow:auto}.biomecard{height:112px;border-radius:9px;border:1px solid var(--line);padding:12px;position:relative;overflow:hidden;background:linear-gradient(145deg,#25291f,#171a16)}.biomecard:after{content:"";position:absolute;right:-15px;bottom:-25px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,#d6df9a44 0 8%,#8d976444 9% 20%,transparent 21%),repeating-radial-gradient(circle,#3f4438 0 3px,#1d211c 4px 9px)}.biomecard small{color:var(--lime);font-size:8px;text-transform:uppercase}.biomecard h2{font-size:16px;margin:5px 0 2px}.biomecard p{font-size:9px;color:var(--muted);margin:0}.arealist{margin-top:12px}.area{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:7px;padding:8px;margin-bottom:6px;font-size:10px;background:#181b18}.area b{font-size:10px}.area small{display:block;color:var(--muted);margin-top:2px}.areanum{width:24px;height:24px;border:1px solid #474d45;border-radius:50%;display:grid;place-items:center;color:#adb4a8}.area.active{border-color:#7f8c66;background:#20251d}.area.active .areanum{background:var(--lime);color:#111;border:0}.statusdot{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 6px var(--lime)}
     .footer{grid-column:2/5;grid-row:3;border-top:1px solid var(--line);background:#101214;display:flex;align-items:center;padding:0 14px;font-size:9px;color:var(--muted)}.footer b{color:var(--text)}.footerstats{display:flex;margin-left:auto;gap:18px}.footerstats span{color:var(--lime)}
     .toast{position:absolute;z-index:30;left:50%;top:76px;transform:translate(-50%,-20px);background:#e6ff65;color:#111;border-radius:7px;padding:9px 13px;font-size:10px;font-weight:900;opacity:0;transition:.25s}.toast.show{opacity:1;transform:translate(-50%,0)}
+    .left.mobile-open{display:block!important;position:fixed;z-index:40;left:46px;top:54px;bottom:42px;width:min(270px,calc(100vw - 46px));box-shadow:12px 0 30px #000b}.left.tree-open{display:block!important}
     @media(max-width:900px){.app{grid-template-columns:52px 1fr 220px}.left{display:none}.top{grid-column:2/4}.right{grid-column:3}.battle{grid-column:2}.footer{grid-column:2/4}.topstat:nth-last-child(2){display:none}}
     @media(max-width:620px){.app{grid-template-columns:46px 1fr;grid-template-rows:54px 1fr 210px 42px}.rail{grid-row:1/5}.top{grid-column:2}.topstats{display:none}.profile{margin-left:auto}.battle{grid-column:2;grid-row:2}.right{grid-column:2;grid-row:3;border-left:0;border-top:1px solid var(--line);overflow:hidden;padding:8px}.footer{grid-column:2;grid-row:4}.biomecard{display:none}.arealist{margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.area{margin:0}.area:nth(n+7){display:none}.battletop{left:8px;right:8px}.battleactions .iconbtn:first-child{display:none}.powerbar{bottom:10px}.power{width:48px;height:48px}.base{transform:scale(.78);transform-origin:bottom left}.footerstats{gap:8px}.footerstats span:nth-child(2){display:none}}
   </style>
@@ -119,7 +120,30 @@ function tick(){
 }
 $('#skipBtn').onclick=()=>{zombies.forEach(z=>z.remove());zombies=[];round++;if(round>12)round=1;$('#wavenum').textContent=18+round;$('#roundlabel').textContent=`Round ${round} / 12`;scrap+=180;cores+=round%3===0?1:0;updateStats();toast(round%3===0?'BOSS WAVE DEFEATED':'WAVE CLEARED');addWave()};$('#speedBtn').onclick=e=>{gameSpeed=gameSpeed===1?2:1;e.target.textContent=gameSpeed+'× SPEED'};
 document.querySelectorAll('.power').forEach(p=>p.onclick=()=>{if(p.classList.contains('cooling'))return;p.classList.remove('ready');p.classList.add('cooling');if(p.dataset.power==='bomb'){zombies.forEach(z=>{z.remove();scrap+=z.dataset.boss?180:24});zombies=[];toast('NUCLEAR STRIKE')}else if(p.dataset.power==='freeze'){zombies.forEach(z=>z.style.filter='saturate(.4) hue-rotate(130deg)');toast('STASIS FIELD')}else toast('OVERDRIVE ACTIVE');setTimeout(()=>{p.classList.remove('cooling');p.classList.add('ready')},5000)});
-drawUpgrades();drawAreas();updateStats();addWave();tick();
+drawUpgrades();drawAreas();updateStats();
+const railButtons=[...document.querySelectorAll('.railbtn')];
+railButtons.forEach((btn,index)=>{
+  btn.onclick=()=>{
+    railButtons.forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const left=$('.left');
+    left.classList.remove('mobile-open','tree-open');
+    if(index===0){toast('BASE VIEW ACTIVE')}
+    if(index===1){left.classList.add(window.innerWidth<=620?'mobile-open':'tree-open');toast('UPGRADE TREE OPEN')}
+    if(index===2){$('.right').scrollIntoView({block:'start',behavior:'smooth'});toast('AREA MAP ACTIVE')}
+    if(index===3){toast('BESTIARY: 4 ZOMBIE TYPES DISCOVERED')}
+    if(index===4){toast('SYSTEMS NOMINAL')}
+  }
+});
+document.querySelectorAll('.area').forEach((area,i)=>area.onclick=()=>{
+  if(i>3) return toast('AREA LOCKED');
+  document.querySelectorAll('.area').forEach(a=>a.classList.remove('active'));
+  area.classList.add('active');
+  $('#locname').textContent=areas[i][1].toUpperCase();
+  $('#bioname').textContent=areas[i][1].toUpperCase();
+  toast(areas[i][1].toUpperCase()+' SELECTED');
+});
+addWave();tick();
 </script>
 </body>
 </html>
